@@ -295,9 +295,9 @@
     "tag": "1987",
     "label": "1987",
     "century": "XX",
-    "image": "img/logo.webp",
+    "image": "img/1987.webp",
     "content": "data/years/1987.json",
-    "locked": true
+    "locked": false
   },
   {
     "id": "1988",

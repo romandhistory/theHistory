@@ -1,0 +1,7 @@
+.season-tree { position: relative; width: min(100vw, 66.67vh); aspect-ratio: 1024 / 1536; margin: 0 auto; isolation: isolate; }
+.season-tree img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s; }
+.season-tree img.on { opacity: 1; }
+.season-fall { position: absolute; inset: 0; pointer-events: none; }
+/* у генерированных картинок фон чуть серее белого: высветляем и растворяем боковые края */
+.season-tree img { filter: brightness(1.025);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
