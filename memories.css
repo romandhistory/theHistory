@@ -1,0 +1,101 @@
+/* Вход, «Моя история», «В этом году». Цвета берутся из style.css */
+.mem-root, .mem-veil, .mem-menu-back, .mem-pop-back { position: fixed; inset: 0; z-index: 1100; font-family: Montserrat, "Segoe UI", sans-serif; color: var(--text); }
+.mem-root[hidden], .mem-veil[hidden], .mem-menu-back[hidden], .mem-pop-back[hidden] { display: none; }
+.mem-root { background: var(--modal-bg); overflow-y: auto; padding: 14px; }
+.mem-window { max-width: 1000px; min-height: min(600px, 100%); margin: 0 auto; background: var(--paper); border-radius: 15px; }
+.mem-bar { position: sticky; top: 0; z-index: 3; background: var(--paper); border-radius: 15px 15px 0 0; display: flex; align-items: center; gap: 12px; padding: 15px 20px; border-bottom: 1px solid #ddd; }
+.mem-bar h2 { font-size: 1.5rem; margin-right: auto; }
+.mem-x { background: none; border: 0; font-size: 2rem; line-height: 1; cursor: pointer; color: var(--text); }
+.mem-body { padding: 20px; }
+.mem-page { max-width: 680px; margin: 0 auto; }
+.mem-page h3 { font-size: 1.5rem; margin: 6px 0; }
+.mem-page p { margin: 8px 0; line-height: 1.7; overflow-wrap: anywhere; }
+.mem-btn { display: inline-block; border: 2px solid var(--primary); border-radius: 5px; background: var(--primary); color: #fff; font: 700 1rem/1.4 Montserrat, "Segoe UI", sans-serif; padding: 9px 18px; cursor: pointer; }
+.mem-btn.alt { background: #fff; color: var(--primary); }
+.mem-btn:disabled { opacity: .4; cursor: default; }
+.mem-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.mem-row.top { margin: 0 0 14px; }
+.mem-row.between { justify-content: space-between; }
+.mem-body input:not([type=checkbox]):not([type=file]), .mem-body select, .mem-body textarea { width: 100%; font: inherit; font-size: 16px; background: #fff; color: var(--text); border: 2px solid var(--primary); border-radius: 5px; padding: 10px; margin: 6px 0; }
+.mem-when { display: flex; gap: 8px; }
+.mem-when > * { width: auto !important; min-width: 0; }
+.mem-body input.mem-name { border: 0 !important; border-bottom: 2px solid #d4af6a !important; border-radius: 0 !important; background: transparent !important; font: 700 1.7rem "Playfair Display", Georgia, serif !important; outline: 0; }
+.mem-body textarea { border: 0 !important; min-height: 260px; line-height: 1.8; padding: 20px !important; resize: vertical; }
+.mem-ask { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; margin-top: 14px; }
+.mem-ask a { color: var(--primary); font-size: .9rem; }
+.mem-count { text-align: right; }
+.mem-muted { color: #777; font-size: .9rem; }
+.mem-badge { display: inline-block; background: var(--soft); border-radius: 999px; padding: 1px 10px; margin-left: 6px; font-size: .75rem; font-weight: 600; color: #444; }
+.mem-moods { display: flex; gap: 4px; margin: 8px 0 14px; }
+.mem-moods button { width: 46px; height: 46px; font-size: 1.6rem; background: none; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
+.mem-moods button.on { border-color: var(--primary); background: var(--soft); }
+.mem-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.mem-thumbs button { position: relative; width: 90px; height: 90px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; }
+.mem-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.mem-thumbs i { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; background: rgba(0, 0, 0, .65); color: #fff; font-style: normal; line-height: 21px; }
+.mem-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.mem-photo { display: block; width: 100%; border-radius: 10px; margin-top: 12px; box-shadow: 0 4px 14px rgba(0, 0, 0, .15); }
+.mem-line { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; border: 0; border-radius: 5px; background: var(--primary); color: #fff; font: 700 .95rem/1.4 Montserrat, "Segoe UI", sans-serif; padding: 11px 14px; margin-bottom: 6px; cursor: pointer; }
+.mem-line span { margin-left: auto; font-weight: 500; font-size: .8rem; opacity: .85; white-space: nowrap; }
+.mem-year { font: 700 2rem "Playfair Display", Georgia, serif; border-bottom: 3px solid #d4af6a; margin: 18px 0 10px; }
+.mem-life { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; max-width: 560px; margin: 14px auto; }
+.mem-sq { aspect-ratio: 1; border: 1px solid #ccc; border-radius: 5px; background: #f3f3f3; color: #aaa; font-size: .75rem; padding: 0; }
+.mem-sq.lived { background: var(--soft); border-color: var(--primary); color: #222; cursor: pointer; }
+.mem-sq.full { background: #d4af6a; border-color: #a8843f; font-weight: 700; }
+.mem-agree { display: flex; gap: 10px; align-items: flex-start; font-size: .85rem; margin: 8px 0; text-align: left; }
+.mem-agree input { margin-top: 3px; flex: none; }
+
+/* Вход: мутное стекло поверх дуба */
+.mem-veil { display: flex; overflow: auto; padding: 16px; background: #fff; }
+.mem-veil::before { content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(160deg, rgba(20, 30, 70, .28), rgba(200, 90, 30, .22)); }
+.mem-tree { position: fixed; inset: 0; background: center / contain no-repeat; }
+.mem-glass { position: relative; z-index: 2; width: 100%; max-width: 380px; margin: auto; padding: 26px; border-radius: 14px; color: #fff; background: rgba(20, 28, 48, .42); border: 1px solid rgba(255, 255, 255, .35); backdrop-filter: blur(5px); }
+.mem-glass h2 { text-align: center; font-size: 1.8rem; margin-bottom: 10px; }
+.mem-glass input:not([type=checkbox]) { display: block; width: 100%; min-width: 0; margin: 8px 0; padding: 11px 18px; font: inherit; font-size: 16px; color: #fff; background: transparent; border: 1px solid rgba(255, 255, 255, .6); border-radius: 999px; color-scheme: dark; }
+.mem-glass input::placeholder { color: #eee; }
+.mem-label { display: block; font-size: .85rem; }
+.mem-glass p { text-align: center; font-size: .9rem; }
+.mem-glass a { color: #fff; font-weight: 700; }
+.mem-go { width: 100%; border: 0; border-radius: 999px; background: #fff; color: #222; font: 700 1rem Montserrat, "Segoe UI", sans-serif; padding: 12px; margin: 10px 0; cursor: pointer; }
+.mem-gx { position: absolute; right: 14px; top: 8px; background: none; border: 0; color: #fff; font-size: 1.6rem; cursor: pointer; }
+
+.mem-menu { position: absolute; right: 10px; top: 52px; min-width: 220px; background: #fff; border-radius: 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, .35); padding: 8px; }
+.mem-menu button { display: block; width: 100%; text-align: left; border: 0; background: none; border-radius: 8px; padding: 12px 14px; font: 600 .95rem Montserrat, "Segoe UI", sans-serif; cursor: pointer; }
+.mem-menu button:hover { background: var(--soft); }
+.mem-pop-back { z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .55); }
+.mem-pop { background: #fff; border-radius: 14px; padding: 22px; max-width: 420px; }
+
+.mem-btn.quiet { background: none; border-color: transparent; color: #777; text-decoration: underline; }
+.mem-find { position: relative; }
+.mem-find input { padding-right: 46px !important; }
+.mem-find input::-webkit-search-cancel-button { display: none; }
+.mem-find button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--soft); color: #333; font-size: 18px; cursor: pointer; }
+.mem-find button[hidden] { display: none; }
+/* кнопки: одна высота и четыре состояния */
+.mem-btn, .mem-go { min-height: 48px; transition: box-shadow .2s, filter .2s, transform .1s, background .2s; }
+.mem-go { margin: 6px 0; }
+.mem-go.line { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .6); }
+.mem-btn:hover:not(:disabled), .mem-go:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 0 0 4px rgba(212, 175, 106, .45); }
+.mem-go.line:hover:not(:disabled) { background: rgba(255, 255, 255, .16); }
+.mem-btn:active:not(:disabled), .mem-go:active:not(:disabled) { transform: scale(.97); filter: brightness(.92); }
+.mem-btn.quiet:hover:not(:disabled) { box-shadow: none; color: #444; }
+.mem-skip { display: block; width: 100%; min-height: 44px; border: 0; background: none; color: #fff; font: 600 .85rem Montserrat, "Segoe UI", sans-serif; text-decoration: underline; cursor: pointer; }
+.loading { position: relative; color: transparent !important; pointer-events: none; }
+.loading::after { content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px; border-radius: 50%; border: 3px solid rgba(122, 78, 45, .3); border-top-color: var(--primary); animation: mem-spin .7s linear infinite; }
+.mem-btn.loading::after { border-color: rgba(255, 255, 255, .4); border-top-color: #fff; }
+.mem-btn.alt.loading::after, .mem-btn.quiet.loading::after { border-color: rgba(122, 78, 45, .3); border-top-color: var(--primary); }
+@keyframes mem-spin { to { transform: rotate(360deg); } }
+@keyframes mem-up { from { transform: translateY(100%); } to { transform: none; } }
+
+@media (max-width: 700px) {
+    .mem-bar { border-radius: 0; }
+    .mem-pop-back { align-items: flex-end; padding: 0; }
+    .mem-pop { width: 100%; max-width: none; border-radius: 20px 20px 0 0; padding: 12px 20px 28px; animation: mem-up .28s ease; }
+    .mem-menu { left: 0; right: 0; top: auto; bottom: 0; border-radius: 20px 20px 0 0; padding: 12px 12px 24px; animation: mem-up .28s ease; }
+    .mem-pop::before, .mem-menu::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: #ccc; margin: 0 auto 12px; }
+    .mem-veil .mem-glass { margin: auto auto 0; }
+    .mem-root { padding: 0; }
+    .mem-window { min-height: 100%; border-radius: 0; }
+    .mem-body { padding: 14px; }
+    .mem-life { gap: 4px; }
+}
