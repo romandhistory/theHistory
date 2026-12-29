@@ -1097,3 +1097,26 @@ document.addEventListener('DOMContentLoaded', async function () {
         return escapeHtml(text).replace(/"/g, '&quot;');
     }
 });
+
+// Плашка под активной вкладкой окна года
+(function () {
+    const tabs = document.querySelector('.modal-tabs');
+    if (!tabs) return;
+    const pill = document.createElement('i');
+    pill.className = 'tab-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    tabs.append(pill);
+
+    function move() {
+        const active = tabs.querySelector('.tab-button.active');
+        if (!active || !active.offsetWidth) return;
+        pill.style.width = (active.offsetWidth - 12) + 'px';
+        pill.style.height = (active.offsetHeight - 12) + 'px';
+        pill.style.transform = 'translate(' + (active.offsetLeft + 6) + 'px,' + (active.offsetTop + 6) + 'px)';
+        // add даже с тем же классом снова будит наблюдателя
+        if (!tabs.classList.contains('has-pill')) tabs.classList.add('has-pill');
+    }
+
+    new MutationObserver(move).observe(tabs, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    new ResizeObserver(move).observe(tabs);
+})();
