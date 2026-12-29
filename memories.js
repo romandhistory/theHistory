@@ -379,7 +379,7 @@
         screen('В этом году · ' + year,
             `${user ? `<div class="mem-row top"><button class="mem-btn ${mineOnly ? 'alt' : ''}" data-a="all">Все события</button>
             <button class="mem-btn ${mineOnly ? '' : 'alt'}" data-a="mine">Мои события</button></div>` : ''}
-            <div class="mem-find"><input type="search" placeholder="Попробуй «колледж»"><button type="button" data-a="clear" aria-label="Очистить" hidden>×</button></div>
+            <div class="mem-find"><input type="search" placeholder="Найти воспоминание"><button type="button" data-a="clear" aria-label="Очистить" hidden>×</button></div>
             <div class="mem-rows"></div><div class="mem-row"><button class="mem-btn alt" data-a="add">+ Моё воспоминание</button></div>`,
             {
                 all: () => inYear(year, false, ''),

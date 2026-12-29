@@ -1458,3 +1458,6 @@ body.photo-modal-open::before {
 .photo-card.expanded .photo-caption { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; z-index: 2; margin-top: 12px; }
 .photo-card.expanded .photo-caption::after { content: ""; position: sticky; bottom: -10px; display: block; height: 22px; margin: 0 -14px -10px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.85)); pointer-events: none; }
 body.photo-modal-open, body.photo-modal-open .modal-overlay { overflow: hidden; overscroll-behavior: none; }
+
+/* Телефон сам подсвечивает нажатое голубым: выключаем, у кнопок и плиток свои состояния */
+html { -webkit-tap-highlight-color: transparent; }
