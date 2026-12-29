@@ -121,6 +121,15 @@
             Object.assign({ close: close }, actions));
     }
 
+    function birthFields() {
+        const select = (name, hint, options) => `<select name="${name}" required aria-label="${hint}"><option value="">${hint}</option>${options}</select>`;
+        const option = (value, label) => `<option value="${value}">${label}</option>`;
+        const now = new Date().getFullYear();
+        return select('day', 'День', Array.from({ length: 31 }, (_, i) => option(i + 1, i + 1)).join(''))
+            + select('month', 'Месяц', MONTHS.map((name, i) => option(i + 1, name)).join(''))
+            + select('year', 'Год', Array.from({ length: now - 1929 }, (_, i) => option(now - i, now - i)).join(''));
+    }
+
     // ---------- вход и регистрация ----------
 
     const SKIP = '<button type="button" class="mem-skip" data-a="close">Продолжить без регистрации</button><a class="mem-policy" href="/privacy/" target="_blank" rel="noopener">Политика конфиденциальности</a>';
@@ -162,13 +171,13 @@
             ${input('password', 'password', 'Пароль, от 8 символов', 'autocomplete="new-password" minlength="8" maxlength="128"')}
             ${input('again', 'password', 'Повторите пароль', 'autocomplete="new-password"')}
             ${input('email', 'email', 'Почта', 'autocomplete="email" maxlength="120"')}
-            <label class="mem-label">Дата рождения<input name="birth" type="date" required min="1900-01-01"></label>
+            <div class="mem-label">Дата рождения<div class="mem-birth">${birthFields()}</div></div>
             <label class="mem-agree"><input type="checkbox" required><span>Согласен на обработку персональных данных по <a href="/privacy/" target="_blank" rel="noopener">политике конфиденциальности</a></span></label>
             <button class="mem-go">Создать аккаунт</button><button type="button" class="mem-go line" data-a="in">У меня уже есть аккаунт</button>${SKIP}</form>`,
             { in: () => login(next) });
         onSubmit(async data => {
             if (data.password !== data.again) throw new Error('Пароли не совпадают');
-            await api('POST', '/api/register', { login: data.login, password: data.password, email: data.email, birth: data.birth, consent: true });
+            await api('POST', '/api/register', { login: data.login, password: data.password, email: data.email, birth: `${data.year}-${data.month.padStart(2, '0')}-${data.day.padStart(2, '0')}`, consent: true });
             await enter(next);
         });
     }
