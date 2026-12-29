@@ -76,7 +76,23 @@
         }
     }
 
-    function close() { root.hidden = true; root.innerHTML = ''; }
+    function close() { root.hidden = true; root.innerHTML = ''; leaveTab(); }
+
+    // место между заголовком года и вкладками
+    function fit() {
+        if (!root.classList.contains('mem-in')) return;
+        const box = document.querySelector('.modal-content').getBoundingClientRect();
+        Object.assign(root.style, { top: box.top + 'px', left: box.left + 'px', width: box.width + 'px', height: box.height + 'px' });
+    }
+    function leaveTab() {
+        const tab = document.querySelector('.mem-tab');
+        if (!tab || !tab.classList.contains('active')) return;
+        tab.classList.remove('active');
+        const shown = document.querySelector('.modal-content .tab-content.active');
+        const number = shown && shown.id.match(/tab(\d)$/);
+        const buttons = document.querySelectorAll('.modal-tabs .tab-button:not(.mem-tab)');
+        if (number && buttons[number[1] - 1]) buttons[number[1] - 1].classList.add('active');
+    }
     function closePop() { pop.hidden = true; pop.innerHTML = ''; }
 
     function popup(html, actions) {
@@ -88,15 +104,18 @@
             { yes: async () => { closePop(); await action(); } });
     }
 
-    function screen(title, html, actions, back) {
-        root.className = 'mem-root';
+    function screen(title, html, actions, back, inTab) {
+        root.className = inTab ? 'mem-root mem-in' : 'mem-root';
+        root.removeAttribute('style');
         paint(root, `<div class="mem-window"><div class="mem-bar">${back ? '<button class="mem-x" data-a="back" aria-label="Назад">←</button>' : ''}
             <h2>${esc(title)}</h2><button class="mem-x" data-a="close" aria-label="Закрыть">×</button></div><div class="mem-body">${html}</div></div>`,
             Object.assign({ close: close, back: back }, actions));
         root.scrollTop = 0;
+        fit();
     }
 
     function veil(html, actions) {
+        root.removeAttribute('style');
         root.className = 'mem-veil';
         paint(root, `<div class="mem-tree" style="background-image:url(/img/season/${season()}.webp)"></div>${html}`,
             Object.assign({ close: close }, actions));
@@ -371,7 +390,7 @@
                     const write = async () => { await load(); editor(null, year, () => inYear(year, mineOnly, '')); };
                     return user ? write() : login(write);
                 }
-            });
+            }, null, true);
         const search = root.querySelector('[type=search]');
         search.value = query || '';
         const draw = () => {
@@ -402,9 +421,18 @@
         tab.textContent = 'В этом году';
         document.querySelector('.modal-tabs').append(tab);
         tab.addEventListener('click', () => {
+            document.querySelectorAll('.modal-tabs .tab-button').forEach(b => b.classList.toggle('active', b === tab));
             const found = document.getElementById('modalTitle').textContent.match(/\d{3,4}$/);
             if (found) run(() => inYear(+found[0], false, ''));
         });
+
+        // другая вкладка или закрытие окна года убирают ленту
+        document.querySelectorAll('.modal-tabs .tab-button:not(.mem-tab)').forEach(button =>
+            button.addEventListener('click', () => { tab.classList.remove('active'); close(); }));
+        const overlay = document.getElementById('modalOverlay');
+        new MutationObserver(() => { if (!overlay.classList.contains('active') && !root.hidden) close(); })
+            .observe(overlay, { attributes: true, attributeFilter: ['class'] });
+        window.addEventListener('resize', fit);
 
         api('GET', '/api/me').then(setUser).catch(() => { });
     });

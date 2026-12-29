@@ -87,6 +87,10 @@
 @keyframes mem-spin { to { transform: rotate(360deg); } }
 .mem-policy { display: block; text-align: center; padding: 8px; font-size: .75rem; color: #fff; opacity: .85; }
 .mem-menu .mem-policy { color: #777; }
+/* лента «В этом году» внутри окна года */
+.mem-root.mem-in { right: auto; bottom: auto; padding: 0; background: var(--paper); }
+.mem-in .mem-window { max-width: none; min-height: 100%; margin: 0; border-radius: 0; box-shadow: none; }
+.mem-in .mem-bar { display: none; }
 @keyframes mem-up { from { transform: translateY(100%); } to { transform: none; } }
 
 @media (max-width: 700px) {
