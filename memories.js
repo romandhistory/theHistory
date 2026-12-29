@@ -207,8 +207,17 @@
             cells += `<button class="mem-sq${y <= now ? ' lived' : ''}${n ? ' full' : ''}" ${y <= now ? `data-a="year" data-v="${y}"` : 'disabled'}
                 title="${i + 1}-й год жизни, ${y}${n ? ', глав: ' + n : ''}">${i + 1}</button>`;
         }
-        screen('Моя жизнь', `<p class="mem-muted">Каждый квадрат – это год твоей жизни. Нажми на прожитый, чтобы вспомнить.</p><div class="mem-life">${cells}</div>`,
-            { year: y => yearOf(+y) });
+        screen('Моя жизнь', `<p class="mem-muted">Каждый квадрат – это год твоей жизни. Нажми на прожитый, чтобы вспомнить…</p><div class="mem-life">${cells}</div>`,
+            { year: y => toSlider(+y) });
+    }
+
+    // квадрат переносит на этот год в слайдере; если года там ещё нет, открываем свои воспоминания
+    function toSlider(y) {
+        const swiper = document.querySelector('.tranding-slider').swiper;
+        const at = swiper ? [...swiper.slides].findIndex(el => +el.dataset.yearId === y && !el.classList.contains('no-click')) : -1;
+        if (at < 0) return yearOf(y);
+        close();
+        swiper.slideTo(at);
     }
 
     function yearOf(y) {
