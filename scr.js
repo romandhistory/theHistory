@@ -112,21 +112,15 @@ document.addEventListener('DOMContentLoaded', async function () {
             followFinger: true,
             shortSwipes: true,
             longSwipes: true,
-            longSwipesRatio: 0.3,
             longSwipesMs: 220,
             touchReleaseOnEdges: true,
             navigation: {
                 nextEl: '.slide-arrow-next',
                 prevEl: '.slide-arrow-prev'
             },
-            freeMode: isMobile ? {
-                enabled: true,
-                sticky: true,
-                momentum: true,
-                momentumRatio: 0.95,
-                momentumBounce: true,
-                minimumVelocity: 0.02
-            } : false,
+            // один свайп листает один год: без инерции свободной прокрутки
+            slidesPerGroup: 1,
+            longSwipesRatio: 0.3,
             coverflowEffect: {
                 rotate: 50,
                 stretch: 0,
@@ -135,6 +129,31 @@ document.addEventListener('DOMContentLoaded', async function () {
                 slideShadows: false
             }
         });
+
+        // Телефон: чем длиннее и резче свайп, тем больше годов он пролистывает
+        if (isMobile) {
+            let startIndex = 0;
+            let startTime = 0;
+            swiper.on('touchStart', function (sw) {
+                startIndex = sw.activeIndex;
+                startTime = Date.now();
+            });
+            swiper.on('touchEnd', function (sw) {
+                const diff = sw.touches.diff || 0;
+                const distance = Math.abs(diff);
+                if (distance < 30 || !sw.isHorizontal()) return;
+                const speed = distance / Math.max(Date.now() - startTime, 1); // px/мс
+                const byLength = Math.max(1, Math.round(distance / 90));
+                const boost = speed > 1.8 ? 3 : speed > 0.9 ? 2 : 1;
+                const count = Math.min(10, byLength * boost);
+                const from = startIndex;
+                // после того как Swiper сам закончит обработку касания
+                setTimeout(function () {
+                    sw.slideTo(from + (diff < 0 ? count : -count), 350 + count * 50);
+                }, 0);
+                sw.touches.diff = 0;
+            });
+        }
 
         swiper.on('slideChange', updateSlideSideClasses);
         updateSlideSideClasses();
