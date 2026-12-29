@@ -44,7 +44,8 @@
     function setUser(value) {
         user = value;
         if (!user) chapters = [];
-        logBtn.textContent = user ? user.login + ' ▾' : '⏻ Log';
+        if (user) logBtn.textContent = user.login + ' ▾';
+        else logBtn.innerHTML = '<ion-icon name="power"></ion-icon> Log';
     }
 
     // ---------- окна ----------
@@ -103,7 +104,7 @@
 
     // ---------- вход и регистрация ----------
 
-    const SKIP = '<button type="button" class="mem-skip" data-a="close">Продолжить без регистрации</button>';
+    const SKIP = '<button type="button" class="mem-skip" data-a="close">Продолжить без регистрации</button><a class="mem-policy" href="/privacy/" target="_blank" rel="noopener">Политика конфиденциальности</a>';
 
     const input = (name, type, hint, extra) => `<input name="${name}" type="${type}" placeholder="${hint}" required ${extra || ''}>`;
 
@@ -337,7 +338,7 @@
         if (!user) return login();
         root.className = 'mem-menu-back';
         paint(root, `<nav class="mem-menu"><button data-a="life">Моя жизнь</button><button data-a="story">Моя история</button>
-            <button data-a="settings">Настройки</button><button data-a="out">Выйти</button></nav>`,
+            <button data-a="settings">Настройки</button><button data-a="out">Выйти</button><a class="mem-policy" href="/privacy/" target="_blank" rel="noopener">Политика конфиденциальности</a></nav>`,
             {
                 life: life, story: myStory, settings: settings,
                 out: async () => { await api('POST', '/api/logout'); setUser(null); close(); }

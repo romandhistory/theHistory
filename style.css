@@ -1435,3 +1435,18 @@ body.photo-modal-open::before {
 .modal-tabs.has-pill .tab-button.active {
     background: none;
 }
+
+/* Телефон: низ в одну строку, политика переехала в окно «Log» */
+@media (max-width: 768px) {
+    .site-footer { height: 52px; }
+    .site-footer__inner { padding: 0 12px; }
+    .site-footer__left { font-size: 0.75rem; }
+    .site-footer__sub { display: none; }
+    .social-btn { width: 2rem; height: 2rem; }
+    .slide-search { font-size: 1rem; }
+}
+
+/* Низкий экран: низ не прибит к краю, а идёт после выбора года и не накрывает его */
+@media (max-width: 768px) and (max-height: 595px), (min-width: 769px) and (max-height: 739px) {
+    .site-footer { position: static; margin-top: 1rem; }
+}

@@ -85,6 +85,8 @@
 .mem-btn.loading::after { border-color: rgba(255, 255, 255, .4); border-top-color: #fff; }
 .mem-btn.alt.loading::after, .mem-btn.quiet.loading::after { border-color: rgba(122, 78, 45, .3); border-top-color: var(--primary); }
 @keyframes mem-spin { to { transform: rotate(360deg); } }
+.mem-policy { display: block; text-align: center; padding: 8px; font-size: .75rem; color: #fff; opacity: .85; }
+.mem-menu .mem-policy { color: #777; }
 @keyframes mem-up { from { transform: translateY(100%); } to { transform: none; } }
 
 @media (max-width: 700px) {
