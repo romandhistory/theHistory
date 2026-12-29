@@ -220,6 +220,9 @@
         if (at < 0) return yearOf(y);
         close();
         swiper.slideTo(at);
+        // открываем окно года тем же путём, что и переход по ссылке в scr.js
+        history.pushState({ deepLink: true, yearId: String(y), tabNum: 1, articleIndex: 0 }, '', `/${y}/`);
+        dispatchEvent(new PopStateEvent('popstate', { state: history.state }));
     }
 
     function yearOf(y) {
