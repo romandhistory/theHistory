@@ -1481,13 +1481,10 @@ html { -webkit-tap-highlight-color: transparent; }
     .article-nav-next::after { left: auto; right: 0; }
 }
 
-/* Пока вводят год: заголовок убран, карточки меньше, всё помещается над клавиатурой */
 .slide-search.miss { border-color: #c0392b; }
+/* Пока вводят год: снизу есть запас, чтобы страницу можно было поднять, а поле не прижималось к клавиатуре */
 @media (max-width: 768px) {
-    body.year-typing .section-heading { display: none; }
-    body.year-typing #tranding { padding: 0; }
-    body.year-typing .tranding-slider { height: 216px; padding: 8px 0; }
-    body.year-typing .tranding-slide { width: 160px; height: 200px; }
-    body.year-typing .slider-wrapper { margin-bottom: 0; }
+    body.year-typing { padding-bottom: 60vh; }
+    body.year-typing .slide-search { scroll-margin-bottom: 14px; }
+    body.year-typing .site-footer { display: none; }
 }
-@media (max-width: 768px) { body.year-typing .site-footer { display: none; } }

@@ -1192,19 +1192,17 @@ document.addEventListener('DOMContentLoaded', function () {
     }, { passive: true });
 });
 
-// Поле года: только цифры, нужный год показывается сразу, и карточка видна при открытой клавиатуре
+// Поле года: только цифры, нужный год показывается сразу, и страница поднимается над клавиатурой
 document.addEventListener('DOMContentLoaded', function () {
     const input = document.querySelector('.slide-search');
     if (!input) return;
     const slider = document.querySelector('.tranding-slider');
     let leaving = null;
 
-    function resize() {
-        const swiper = slider.swiper;
-        if (!swiper) return;
-        const at = swiper.activeIndex;
-        swiper.update();
-        swiper.slideTo(at, 0);
+    // страница проезжает вверх так, чтобы поле года оказалось над клавиатурой, а карточка над ним
+    function lift() {
+        if (!document.body.classList.contains('year-typing')) return;
+        input.scrollIntoView({ block: 'end', behavior: 'smooth' });
     }
 
     input.addEventListener('input', function () {
@@ -1225,18 +1223,18 @@ document.addEventListener('DOMContentLoaded', function () {
         clearTimeout(leaving);
         if (!window.matchMedia('(max-width: 768px)').matches) return;
         document.body.classList.add('year-typing');
-        resize();
-        // ждём, пока выедет клавиатура и браузер сам прокрутит к полю
-        setTimeout(function () { window.scrollTo(0, 0); }, 350);
+        // ждём, пока выедет клавиатура
+        setTimeout(lift, 350);
     });
+    window.addEventListener('resize', lift);
     input.addEventListener('blur', function () {
-        // задержка, чтобы нажатие на стрелку рядом успело сработать до перестройки
+        // задержка, чтобы нажатие на стрелку рядом успело сработать до того, как страница вернётся
         leaving = setTimeout(function () {
             input.value = '';
             input.classList.remove('miss');
             if (!document.body.classList.contains('year-typing')) return;
             document.body.classList.remove('year-typing');
-            resize();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }, 250);
     });
 });
