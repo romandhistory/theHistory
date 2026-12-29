@@ -1139,3 +1139,55 @@ document.addEventListener('DOMContentLoaded', async function () {
     new MutationObserver(move).observe(tabs, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     new ResizeObserver(move).observe(tabs);
 })();
+
+// Открытая статья года: к соседнему событию по бледной стрелке у края или свайпом вбок
+document.addEventListener('DOMContentLoaded', function () {
+    const content = document.getElementById('modalContent');
+    if (!content) return;
+    const modal = content.closest('.modal');
+
+    function neighbour(step) {
+        const article = content.querySelector('.tab-content.active .tab-more-content.active');
+        if (!article) return null;
+        const buttons = Array.from(article.closest('.tab-content').querySelectorAll('.tab-more-button'));
+        const at = buttons.findIndex(function (button) { return button.getAttribute('data-more-id') === article.id; });
+        return at < 0 ? null : buttons[at + step] || null;
+    }
+
+    function open(step) {
+        const button = neighbour(step);
+        if (!button) return;
+        button.click(); // тот же путь, что и нажатие на плитку: статья, адрес, заголовок
+        content.scrollTop = 0;
+    }
+
+    const arrows = [[-1, 'prev', '‹', 'Предыдущее событие'], [1, 'next', '›', 'Следующее событие']].map(function (item) {
+        const arrow = document.createElement('button');
+        arrow.type = 'button';
+        arrow.className = 'article-nav article-nav-' + item[1];
+        arrow.textContent = item[2];
+        arrow.setAttribute('aria-label', item[3]);
+        arrow.hidden = true;
+        arrow.addEventListener('click', function () { open(item[0]); });
+        modal.append(arrow);
+        return { element: arrow, step: item[0] };
+    });
+
+    new MutationObserver(function () {
+        arrows.forEach(function (arrow) { arrow.element.hidden = !neighbour(arrow.step); });
+    }).observe(content, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+
+    let start = null;
+    content.addEventListener('touchstart', function (event) {
+        const touch = event.touches[0];
+        start = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+    }, { passive: true });
+    content.addEventListener('touchend', function (event) {
+        if (!start) return;
+        const dx = event.changedTouches[0].clientX - start.x;
+        const dy = event.changedTouches[0].clientY - start.y;
+        start = null;
+        // только явное движение вбок, чтобы не мешать прокрутке текста
+        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) open(dx < 0 ? 1 : -1);
+    }, { passive: true });
+});
