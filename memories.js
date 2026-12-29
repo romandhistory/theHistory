@@ -358,12 +358,40 @@
     // ---------- настройки и меню ----------
 
     function settings() {
-        screen('Настройки', `<div class="mem-page"><p>Логин: <b>${esc(user.login)}</b></p><p>Почта: ${esc(user.email)}</p>
+        const field = name => root.querySelector(`[name=${name}]`).value;
+        const current = name => {
+            if (!field(name)) throw new Error('Введи текущий пароль');
+            return field(name);
+        };
+        screen('Настройки', `<div class="mem-page"><p>Логин: <b>${esc(user.login)}</b></p>
             <p>Дата рождения: ${esc(user.birth.split('-').reverse().join('.'))}</p>
+            <p class="mem-muted">Указывается один раз: по ней строится «Моя жизнь».</p>
+            <h3>Почта</h3>
+            <input name="email" type="email" value="${esc(user.email)}" autocomplete="email" maxlength="120">
+            <input name="mailpass" type="password" placeholder="Текущий пароль" autocomplete="current-password">
+            <div class="mem-row"><button class="mem-btn alt" data-a="mail">Сменить почту</button></div>
+            <h3>Пароль</h3>
+            <input name="oldpass" type="password" placeholder="Текущий пароль" autocomplete="current-password">
+            <input name="newpass" type="password" placeholder="Новый пароль, от 8 символов" autocomplete="new-password" maxlength="128">
+            <div class="mem-row"><button class="mem-btn alt" data-a="pass">Сменить пароль</button></div>
             <h3>Удалить аккаунт</h3><p class="mem-muted">Удалятся все главы и фото. Вернуть будет нельзя.</p>
             <input name="password" type="password" placeholder="Пароль для подтверждения" autocomplete="current-password">
             <div class="mem-row"><button class="mem-btn alt" data-a="drop">Удалить аккаунт</button></div></div>`,
             {
+                mail: async () => {
+                    const email = field('email').trim();
+                    await api('PUT', '/api/me', { password: current('mailpass'), email: email });
+                    user.email = email;
+                    settings();
+                    alertBox('Почта изменена');
+                },
+                pass: async () => {
+                    const password = current('oldpass'), next = field('newpass');
+                    if (next.length < 8) throw new Error('Новый пароль: от 8 символов');
+                    await api('PUT', '/api/me', { password: password, new_password: next });
+                    settings();
+                    alertBox('Пароль изменён. На других устройствах нужно войти заново.');
+                },
                 drop: () => {
                     const password = root.querySelector('[name=password]').value;
                     if (!password) throw new Error('Введи пароль');

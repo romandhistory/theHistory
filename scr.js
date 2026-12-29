@@ -1191,3 +1191,52 @@ document.addEventListener('DOMContentLoaded', function () {
         if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) open(dx < 0 ? 1 : -1);
     }, { passive: true });
 });
+
+// Поле года: только цифры, нужный год показывается сразу, и карточка видна при открытой клавиатуре
+document.addEventListener('DOMContentLoaded', function () {
+    const input = document.querySelector('.slide-search');
+    if (!input) return;
+    const slider = document.querySelector('.tranding-slider');
+    let leaving = null;
+
+    function resize() {
+        const swiper = slider.swiper;
+        if (!swiper) return;
+        const at = swiper.activeIndex;
+        swiper.update();
+        swiper.slideTo(at, 0);
+    }
+
+    input.addEventListener('input', function () {
+        const year = input.value.replace(/\D/g, '').slice(0, 4);
+        input.value = year;
+        const swiper = slider.swiper;
+        const at = swiper && year.length >= 3
+            ? Array.from(swiper.slides).findIndex(function (slide) { return slide.getAttribute('data-tag') === year; })
+            : -1;
+        if (at >= 0) swiper.slideTo(at);
+        // четыре цифры, а такого года на сайте нет
+        input.classList.toggle('miss', year.length === 4 && at < 0);
+    });
+    input.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') input.blur();
+    });
+    input.addEventListener('focus', function () {
+        clearTimeout(leaving);
+        if (!window.matchMedia('(max-width: 768px)').matches) return;
+        document.body.classList.add('year-typing');
+        resize();
+        // ждём, пока выедет клавиатура и браузер сам прокрутит к полю
+        setTimeout(function () { window.scrollTo(0, 0); }, 350);
+    });
+    input.addEventListener('blur', function () {
+        // задержка, чтобы нажатие на стрелку рядом успело сработать до перестройки
+        leaving = setTimeout(function () {
+            input.value = '';
+            input.classList.remove('miss');
+            if (!document.body.classList.contains('year-typing')) return;
+            document.body.classList.remove('year-typing');
+            resize();
+        }, 250);
+    });
+});
