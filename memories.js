@@ -374,14 +374,43 @@
     function menu() {
         if (!user) return login();
         root.className = 'mem-menu-back';
-        paint(root, `<nav class="mem-menu"><button data-a="life">Моя жизнь</button><button data-a="story">Моя история</button>
+        paint(root, `<nav class="mem-menu"><button type="button" class="mem-grip" data-a="close" aria-label="Свернуть"></button><button data-a="life">Моя жизнь</button><button data-a="story">Моя история</button>
             <button data-a="settings">Настройки</button><button data-a="out">Выйти</button><a class="mem-policy" href="/privacy/" target="_blank" rel="noopener">Политика конфиденциальности</a></nav>`,
             {
-                life: life, story: myStory, settings: settings,
+                close: close, life: life, story: myStory, settings: settings,
                 out: async () => { await api('POST', '/api/logout'); setUser(null); close(); }
             });
         const pick = root.onclick;
         root.onclick = e => e.target === root ? close() : pick(e); // клик мимо меню закрывает его
+    }
+
+    // панель снизу тянется за пальцем вниз и закрывается; страница под ней не двигается и не обновляется
+    function swipeDown(box, shut) {
+        let sheet = null, from = 0, shift = 0;
+        box.addEventListener('touchstart', e => {
+            sheet = window.innerWidth <= 768 ? box.querySelector('.mem-menu, .mem-pop') : null;
+            from = e.touches[0].clientY;
+            shift = 0;
+        }, { passive: true });
+        box.addEventListener('touchmove', e => {
+            if (!sheet) return;
+            e.preventDefault();
+            shift = Math.max(0, e.touches[0].clientY - from);
+            sheet.style.animation = 'none';
+            sheet.style.transition = 'none';
+            sheet.style.transform = `translateY(${shift}px)`;
+        }, { passive: false });
+        const release = () => {
+            if (!sheet || !shift) return;
+            if (shift > 60) shut();
+            else {
+                sheet.style.transition = 'transform .2s';
+                sheet.style.transform = '';
+            }
+            sheet = null;
+        };
+        box.addEventListener('touchend', release);
+        box.addEventListener('touchcancel', release);
     }
 
     // ---------- «В этом году» ----------
@@ -429,6 +458,9 @@
         document.body.append(root, pop);
         // клики в наших окнах не должны доходить до обработчиков сайта
         [root, pop].forEach(box => box.addEventListener('click', e => e.stopPropagation()));
+        // на полноэкранных окнах (там нет панели) прокрутка остаётся обычной
+        swipeDown(root, close);
+        swipeDown(pop, closePop);
 
         logBtn = document.getElementById('logBtn');
         logBtn.addEventListener('click', e => { e.stopPropagation(); run(menu); });
