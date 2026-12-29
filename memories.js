@@ -198,6 +198,8 @@
             { add: () => editor(null, null, myStory), open: id => show(chapters.find(c => c.id === +id), chapters, myStory) });
     }
 
+    const years = n => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'год' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'года' : 'лет');
+
     async function life() {
         await load();
         const born = +user.birth.slice(0, 4), now = new Date().getFullYear();
@@ -205,9 +207,9 @@
         for (let i = 0; i < 100; i++) {
             const y = born + i, n = chapters.filter(c => c.year === y).length;
             cells += `<button class="mem-sq${y <= now ? ' lived' : ''}${n ? ' full' : ''}" ${y <= now ? `data-a="year" data-v="${y}"` : 'disabled'}
-                title="${i + 1}-й год жизни, ${y}${n ? ', глав: ' + n : ''}">${i + 1}</button>`;
+                title="${y} год, тебе ${years(i)}${n ? ', глав: ' + n : ''}">${i}</button>`;
         }
-        screen('Моя жизнь', `<p class="mem-muted">Каждый квадрат – это год твоей жизни. Нажми на прожитый, чтобы вспомнить…</p><div class="mem-life">${cells}</div>`,
+        screen('Моя жизнь', `<p class="mem-muted">Каждый квадрат – это год твоей жизни, цифра – сколько тебе в нём исполнилось. Нажми на прожитый, чтобы вспомнить…</p><div class="mem-life">${cells}</div>`,
             { year: y => toSlider(+y) });
     }
 
@@ -222,7 +224,7 @@
 
     function yearOf(y) {
         const list = chapters.filter(c => c.year === y).reverse();
-        screen(`${y - +user.birth.slice(0, 4) + 1}-й год жизни · ${y}`,
+        screen(`${y} год · тебе ${years(y - +user.birth.slice(0, 4))}`,
             (list.map(c => line(c)).join('') || '<p class="mem-muted">За этот год пока ничего. Что ты помнишь?</p>') +
             `<div class="mem-row"><button class="mem-btn" data-a="add">+ Воспоминание за ${y}</button></div>`,
             { add: () => editor(null, y, life), open: id => show(chapters.find(c => c.id === +id), chapters, () => yearOf(y)) }, life);
